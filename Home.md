@@ -46,7 +46,9 @@ vi /var/lib/pgsql/data/pg_hba.conf
 
 #only change bits ident or md5 to look like this#
 local   all         all                               trust
+
 host    all         all         127.0.0.1/32          trust
+
 host    all         all         ::1/128               trust
 
 ####Reload postgresql service####
