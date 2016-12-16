@@ -2,37 +2,37 @@ Welcome to the CentOS-7_OpenNMS_Install wiki!
 
 ###OpenNMS Install###
 
-####Get Java RPM and GPG key####
+###Get Java RPM and GPG key###
 
 cd ~
 wget --no-cookies --no-check-certificate --header "Cookie: gpw_e24=http%3A%2F%2Fwww.oracle.com%2F; oraclelicense=accept-securebackup-cookie" "http://download.oracle.com/otn-pub/java/jdk/8u60-b27/jdk-8u60-linux-x64.rpm"
-####Install Java#####
+###Install Java####
 
 yum localinstall jdk-8u60-linux-x64.rpm
 
-####Install RRDTool####
+###Install RRDTool###
 
 yum install rrdtool
 
-####Get OpenNMS RPM and GPG Key####
+###Get OpenNMS RPM and GPG Key###
 
 rpm -Uvh http://yum.opennms.org/repofiles/opennms-repo-stable-rhel7.noarch.rpm 
 rpm --import http://yum.opennms.org/OPENNMS-GPG-KEY
 
-####Install OpenNMS####
+###Install OpenNMS###
 
 yum install opennms
 
-####Initialize postgresql DB####
+###Initialize postgresql DB###
 
 postgresql-setup initdb
 
-####Start postgresql and enable at boot####
+###Start postgresql and enable at boot###
 
 systemctl start postgresql
 systemctl enable postgresql
 
-####Create users, database, and set psswd for postgres####
+###Create users, database, and set psswd for postgres###
 
 su - postgres
 createuser -P opennms
@@ -40,26 +40,26 @@ createdb -O opennms opennms
 psql -c "ALTER USER postgres WITH PASSWORD 'whatever password you want';"
 exit
 
-####Edit posgresql config to trust connections#### "may not be necessary"
+###Edit posgresql config to trust connections### "may not be necessary"
 
 vi /var/lib/pgsql/data/pg_hba.conf
 
-#only change bits ident or md5 to look like this#
+###only change bits ident or md5 to look like this###
 local   all         all                               trust
 
 host    all         all         127.0.0.1/32          trust
 
 host    all         all         ::1/128               trust
 
-####Reload postgresql service####
+###Reload postgresql service####
 
 systemctl reload postgresql
 
-####Edit OpenNMS config for user and passwords we configured earlier####
+###Edit OpenNMS config for user and passwords we configured earlier###
 
 vi /opt/opennms/etc/opennms-datasources.xml
 
-####Places to change are marked by **this**####
+###Places to change are marked by **this**###
 
 <jdbc-data-source name="opennms"
                     database-name="opennms"
@@ -75,7 +75,7 @@ vi /opt/opennms/etc/opennms-datasources.xml
                     user-name="postgres"
                     password="** YOUR-POSTGRES-PASSWORD **" />
 
-####Configure postgresql Database####
+###Configure postgresql Database###
 
 vi /var/lib/pgsql/data/postgresql.conf
 
@@ -92,16 +92,16 @@ max_connections = 256
 
 shared_buffers = 1024MB
 
-####Set up java for OpenNMS####
+###Set up java for OpenNMS###
 #from the /opt/ directory#
 
 opennms/bin/runjava -S /usr/java/latest/bin/java
 
-####Initialize and Upgrade OpenNMS####
+###Initialize and Upgrade OpenNMS###
 
 opt/opennms/bin/install -dis
 
-####Start and Enable OpenNMS at boot####
+###Start and Enable OpenNMS at boot###
 
 systemctl start opennms
 systemctl enable opennms
